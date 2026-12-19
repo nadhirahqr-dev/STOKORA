@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXA-STOCK | AI Supply Chain & Inventory Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
+</head>
+<body class="bg-[#0b0f19] text-slate-100 antialiased min-h-screen selection:bg-sky-500 selection:text-slate-950">
+
+    <!-- Banner Uji Coba 1 Bulan -->
+    <div class="bg-gradient-to-r from-sky-600 via-sky-500 to-indigo-600 text-slate-950 px-4 py-2.5 text-center text-xs sm:text-sm font-semibold shadow-md flex items-center justify-center gap-2">
+        <span class="bg-slate-950 text-sky-400 text-[10px] font-mono px-2 py-0.5 rounded-full uppercase tracking-wider">Promo Khusus UMKM</span>
+        <span>Nikmati uji coba gratis aplikasi penuh selama 1 bulan pertama, dilanjutkan dengan sistem berlangganan terjangkau!</span>
+    </div>
+
+    <!-- Navbar Minimalis Ala SaaS VTrack -->
+    <nav class="border-b border-slate-800/80 bg-[#0b0f19]/80 backdrop-blur-md sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-sky-500 flex items-center justify-center font-bold text-slate-950 tracking-wider shadow-lg shadow-sky-500/20">N</div>
+                <span class="font-bold tracking-tight text-lg">NEXA<span class="text-sky-400">STOCK</span> <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/10 text-sky-400 border border-sky-500/20 ml-2">PRO v2.5</span></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-2 text-xs text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/20 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> AI Engine Live
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-6 py-10 space-y-8">
+        
+        <!-- Header & Action -->
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-white">Command Center & Inventory</h1>
+                <p class="text-slate-400 text-sm mt-1">Klik nama produk untuk melihat rincian merek, harga, stok, dan tanggal kedaluwarsa.</p>
+            </div>
+            <button onclick="openModal()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-4 py-2.5 rounded-xl text-sm transition-all shadow-lg shadow-sky-500/20 flex items-center gap-2">
+                <span>+</span> Tambah Kategori Produk
+            </button>
+        </div>
+
+        <!-- Metric Summary Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 backdrop-blur-sm">
+                <p class="text-xs font-medium text-slate-400 mb-1">Aman & Tersedia</p>
+                <h3 id="countAman" class="text-3xl font-bold text-emerald-400">0</h3>
+                <span class="text-[11px] text-slate-500 mt-2 block">Varian terkontrol optimal</span>
+            </div>
+            <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 backdrop-blur-sm">
+                <p class="text-xs font-medium text-slate-400 mb-1">Hampir Habis / Mau Expired</p>
+                <h3 id="countWarning" class="text-3xl font-bold text-amber-400">0</h3>
+                <span class="text-[11px] text-slate-500 mt-2 block">Membutuhkan perhatian restock</span>
+            </div>
+            <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-5 backdrop-blur-sm">
+                <p class="text-xs font-medium text-slate-400 mb-1">Habis / Sudah Kedaluwarsa</p>
+                <h3 id="countDanger" class="text-3xl font-bold text-rose-400">0</h3>
+                <span class="text-[11px] text-slate-500 mt-2 block">Perlu tindakan pencegahan israf</span>
+            </div>
+        </div>
+
+        <!-- Live Visualisasi Grafik Bergerak -->
+        <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 backdrop-blur-sm">
+            <div class="flex justify-between items-center mb-6">
+                <div>
+                    <h3 class="font-semibold text-sm text-slate-200">Live Demand & Velocity Telemetry</h3>
+                    <p class="text-xs text-slate-400">Streaming data pergerakan permintaan pasar secara real-time.</p>
+                </div>
+                <span class="text-[11px] font-mono bg-sky-500/10 text-sky-400 border border-sky-500/20 px-2.5 py-1 rounded-md">Live Stream</span>
+            </div>
+            <div class="h-64 relative">
+                <canvas id="liveChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Table Section -->
+        <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl overflow-hidden backdrop-blur-sm">
+            <div class="p-6 border-b border-slate-800/80 flex flex-wrap justify-between items-center gap-2">
+                <h3 class="font-semibold text-sm text-slate-200">Daftar Inventaris & Kasir Pintar</h3>
+                <span class="text-xs text-slate-400 font-mono">Klik nama produk untuk detail merek</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead class="bg-slate-950/40 text-slate-400 text-xs uppercase tracking-wider font-mono">
+                        <tr>
+                            <th class="p-4">Nama Produk</th>
+                            <th class="p-4">Rentang Harga</th>
+                            <th class="p-4">Total Stok</th>
+                            <th class="p-4">Status Sistem</th>
+                            <th class="p-4">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="inventoryTable" class="divide-y divide-slate-800/60 text-slate-300">
+                        <!-- Data terisi otomatis via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Roadmap Section (Gaya VTrack/SaaS) -->
+        <div class="space-y-6 pt-6 border-t border-slate-800/80">
+            <div>
+                <h2 class="text-lg font-bold tracking-tight text-white">Product Roadmap & Milestones</h2>
+                <p class="text-slate-400 text-sm">Tahapan ekspansi fitur teknologi NEXA-STOCK ke depan.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-slate-900/40 border border-sky-500/30 rounded-2xl p-6 relative overflow-hidden backdrop-blur-sm">
+                    <div class="absolute top-0 right-0 bg-sky-500/10 text-sky-400 text-[10px] px-3 py-1 rounded-bl-xl font-mono font-semibold border-l border-b border-sky-500/20">Active Now</div>
+                    <span class="text-xs font-mono text-sky-400 font-semibold">Q1 - Q2 2026</span>
+                    <h3 class="font-bold text-base mt-2 mb-1 text-white">MVP & Core Inventory</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Pencatatan dasar, deteksi kedaluwarsa otomatis, dan simulasi AI Predictor anti-mubazir.</p>
+                </div>
+
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 relative backdrop-blur-sm">
+                    <span class="text-xs font-mono text-slate-400 font-semibold">Q3 2026</span>
+                    <h3 class="font-bold text-base mt-2 mb-1 text-white">IoT Smart Box Integration</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Menghubungkan perangkat keras via Bluetooth ke aplikasi PWA untuk sinkronisasi berat dan cetak struk.</p>
+                </div>
+
+                <div class="bg-slate-900/40 border border-slate-800/80 rounded-2xl p-6 relative backdrop-blur-sm">
+                    <span class="text-xs font-mono text-slate-400 font-semibold">Q4 2026 & Beyond</span>
+                    <h3 class="font-bold text-base mt-2 mb-1 text-white">B2B Wholesale & Al-Mudayanah</h3>
+                    <p class="text-slate-400 text-xs leading-relaxed">Ekspansi rantai pasok grosir langsung, pencatatan bon syariah dengan pengingat WhatsApp, dan kalkulator zakat.</p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal Rincian Merek Produk -->
+    <div id="brandModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl w-full max-w-2xl space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-start justify-between gap-4 border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-[11px] font-mono text-sky-400 uppercase tracking-wider">Rincian Merek & Batch</span>
+                    <h3 id="brandModalTitle" class="text-xl font-bold text-white mt-0.5">Nama Produk</h3>
+                </div>
+                <button onclick="closeBrandModal()" class="text-slate-400 hover:text-white text-sm bg-slate-800 px-3 py-1.5 rounded-lg">Tutup</button>
+            </div>
+
+            <!-- Form Tambah Merek di Dalam Produk -->
+            <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-4 space-y-3">
+                <p class="text-xs font-semibold text-slate-300">Tambah Merek / Varian Baru</p>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
+                    <input type="text" id="brandNameInput" placeholder="Merek (cth: Ultra Milk)" class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                    <input type="number" id="brandPriceInput" placeholder="Harga (Rp)" class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                    <input type="number" id="brandStockInput" placeholder="Stok" class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                    <input type="date" id="brandExpiryInput" class="bg-slate-900 border border-slate-800 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                </div>
+                <button onclick="addBrandVariant()" class="bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold px-3.5 py-2 rounded-lg text-xs transition">
+                    + Simpan Merek
+                </button>
+            </div>
+
+            <!-- Tabel Merek -->
+            <div class="overflow-x-auto border border-slate-800 rounded-xl">
+                <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-950 text-slate-400 font-mono uppercase">
+                        <tr>
+                            <th class="p-3">Merek</th>
+                            <th class="p-3">Harga</th>
+                            <th class="p-3">Stok</th>
+                            <th class="p-3">Expired</th>
+                            <th class="p-3">Status</th>
+                            <th class="p-3">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="brandTableBody" class="divide-y divide-slate-800 text-slate-200"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Tambah Kategori Produk Baru -->
+    <div id="productModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="bg-slate-900 border border-slate-800 p-6 rounded-2xl w-full max-w-md space-y-4 shadow-2xl">
+            <h3 class="text-lg font-bold text-white">Tambah Kategori Produk Baru</h3>
+            <div>
+                <label class="block text-xs text-slate-400 mb-1">Nama Kategori Produk</label>
+                <input type="text" id="inputName" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sky-500 transition" placeholder="Contoh: Susu Kotak 250ml">
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Merek Awal</label>
+                    <input type="text" id="inputBrand" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sky-500 transition" placeholder="Ultra Milk">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Harga Satuan (Rp)</label>
+                    <input type="number" id="inputPrice" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sky-500 transition" placeholder="7000">
+                </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Jumlah Stok</label>
+                    <input type="number" id="inputStock" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sky-500 transition" placeholder="10">
+                </div>
+                <div>
+                    <label class="block text-xs text-slate-400 mb-1">Tanggal Kedaluwarsa</label>
+                    <input type="date" id="inputDate" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sky-500 transition">
+                </div>
+            </div>
+            <div class="flex justify-end gap-3 pt-2">
+                <button onclick="closeModal()" class="px-4 py-2 text-xs bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl transition">Batal</button>
+                <button onclick="addProduct()" class="px-4 py-2 text-xs bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold rounded-xl transition">Simpan Produk</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let inventory = [
+            {
+                id: 1,
+                name: "Beras Premium 5kg",
+                brands: [
+                    { name: "Raja Lele", price: 68000, stock: 6, expiry: "2027-06-10" },
+                    { name: "Sania", price: 65000, stock: 6, expiry: "2027-04-20" }
+                ]
+            },
+            {
+                id: 2,
+                name: "Minyak Goreng 1L",
+                brands: [
+                    { name: "Bimoli", price: 19500, stock: 1, expiry: "2027-02-15" },
+                    { name: "Fortune", price: 17500, stock: 1, expiry: "2026-12-25" }
+                ]
+            },
+            {
+                id: 3,
+                name: "Susu Kental Manis",
+                brands: [
+                    { name: "Frisian Flag", price: 14500, stock: 4, expiry: "2027-05-20" },
+                    { name: "Indomilk", price: 14000, stock: 0, expiry: "2027-03-10" },
+                    { name: "Carnation", price: 13500, stock: 2, expiry: "2026-12-24" }
+                ]
+            },
+            {
+                id: 4,
+                name: "Roti Tawar Gandum",
+                brands: [
+                    { name: "Sari Roti", price: 16000, stock: 3, expiry: "2026-12-22" }
+                ]
+            }
+        ];
+
+        let activeProductIndex = null;
+
+        function formatRupiah(num) {
+            return "Rp " + Number(num || 0).toLocaleString("id-ID");
+        }
+
+        function getVariantStatus(brand) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const expiryDate = new Date(brand.expiry);
+            const diffDays = Math.ceil((expiryDate - today) / (1000 * 60 * 60 * 24));
+
+            if (brand.stock <= 0 || diffDays < 0) {
+                return { label: "Habis / Expired", cls: "bg-rose-500/10 text-rose-400 border-rose-500/20", type: "danger" };
+            }
+            if (brand.stock <= 3 || diffDays <= 7) {
+                return { label: "Mau Habis / Mau Exp", cls: "bg-amber-500/10 text-amber-400 border-amber-500/20", type: "warning" };
+            }
+            return { label: "Aman", cls: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20", type: "aman" };
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('inventoryTable');
+            tbody.innerHTML = '';
+
+            let aman = 0, warning = 0, danger = 0;
+
+            inventory.forEach((product, pIndex) => {
+                const totalStock = product.brands.reduce((sum, b) => sum + b.stock, 0);
+                const prices = product.brands.map(b => b.price);
+                const minPrice = Math.min(...prices);
+                const maxPrice = Math.max(...prices);
+                const priceText = minPrice === maxPrice ? formatRupiah(minPrice) : `${formatRupiah(minPrice)} -${formatRupiah(maxPrice)}`;
+
+                const statuses = product.brands.map(b => getVariantStatus(b));
+                statuses.forEach(s => {
+                    if (s.type === "danger") danger++;
+                    else if (s.type === "warning") warning++;
+                    else aman++;
+                });
+
+                let summaryBadge = `<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg
